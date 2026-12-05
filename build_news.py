@@ -108,7 +108,7 @@ def main():
 
 PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="1800"><title>My Newsroom</title>
+<meta http-equiv="refresh" content="600"><title>My Newsroom</title>
 <style>
 :root{--bg:#f3f5f7;--ink:#14202b;--mute:#5d6b78;--line:#d5dce2;--acc:#0b6e8a;--card:#fff}
 @media(prefers-color-scheme:dark){:root{--bg:#10171d;--ink:#e6edf2;--mute:#8d9ba7;--line:#26323c;--acc:#5cc3de;--card:#17212a}}
@@ -123,7 +123,7 @@ ul{list-style:none;margin:0;padding:0}li{padding:10px 0;border-top:1px solid var
 a{color:var(--ink);text-decoration:none;font-weight:600}a:hover,a:focus-visible{color:var(--acc);text-decoration:underline}
 small{display:block;color:var(--mute);margin-top:2px}
 </style></head><body>
-<header><h1>My Newsroom</h1><p>Updated {{NOW}}. Refreshes itself every 30 minutes.</p>
+<header><h1>My Newsroom</h1><p>Updated {{NOW}}. Refreshes itself every 10 minutes.</p>
 <input id="q" type="search" placeholder="Filter headlines" aria-label="Filter headlines"></header>
 <main>{{SECTIONS}}</main>
 <script>
