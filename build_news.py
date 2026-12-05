@@ -5,27 +5,57 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
 FEEDS = {
-    "Tech": {
+    FEEDS = {
+    "Computer Science & AI": {
         "Hacker News": "https://hnrss.org/frontpage",
+        "Ars Technica": "https://feeds.arstechnica.com/arstechnica/index",
+        "MIT Technology Review": "https://www.technologyreview.com/feed/",
+        "InfoQ": "https://feed.infoq.com/",
+        "VentureBeat": "https://venturebeat.com/feed/",
+        "The Register": "https://www.theregister.com/headlines.atom",
+    },
+    "Silicon Valley": {
         "TechCrunch": "https://techcrunch.com/feed/",
         "The Verge": "https://www.theverge.com/rss/index.xml",
-        "Ars Technica": "https://feeds.arstechnica.com/arstechnica/index",
+        "Wired": "https://www.wired.com/feed/rss",
+        "Engadget": "https://www.engadget.com/rss.xml",
     },
-    "Engineering": {
+    "China & Asia Tech": {
+        "SCMP Tech": "https://www.scmp.com/rss/36/feed",
+        "TechNode": "https://technode.com/feed/",
+        "KrASIA": "https://kr-asia.com/feed",
+    },
+    "Electrical & ECE": {
         "IEEE Spectrum": "https://spectrum.ieee.org/feeds/feed.rss",
+        "EE Times": "https://www.eetimes.com/feed/",
+        "Electronics Weekly": "https://www.electronicsweekly.com/feed/",
+        "Semiconductor Engineering": "https://semiengineering.com/feed/",
         "Hackaday": "https://hackaday.com/blog/feed/",
+        "Tom's Hardware": "https://www.tomshardware.com/feeds/all",
+    },
+    "Mechanical & Manufacturing": {
         "Interesting Engineering": "https://interestingengineering.com/feed",
+        "New Atlas": "https://newatlas.com/index.rss",
+        "Phys.org Engineering": "https://phys.org/rss-feed/technology-news/engineering/",
+        "The Engineer": "https://www.theengineer.co.uk/rss",
     },
-    "World": {
-        "BBC World": "http://feeds.bbci.co.uk/news/world/rss.xml",
-        "Al Jazeera": "https://www.aljazeera.com/xml/rss/all.xml",
-        "The Hindu": "https://www.thehindu.com/news/international/feeder/default.rss",
+    "Civil & Construction": {
+        "Construction Dive": "https://www.constructiondive.com/feeds/news/",
+        "New Civil Engineer": "https://www.newcivilengineer.com/rss/",
+        "ArchDaily": "https://www.archdaily.com/feed",
     },
-    "India & Startups": {
-        "Inc42": "https://inc42.com/feed/",
-        "YourStory": "https://yourstory.com/feed",
-        "ET Tech": "https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms",
+    "Metallurgy & Materials": {
+        "ScienceDaily Materials": "https://www.sciencedaily.com/rss/matter_energy/materials_science.xml",
+        "Phys.org Nanotech": "https://phys.org/rss-feed/nanotech-news/",
+        "Mining.com": "https://www.mining.com/feed/",
+        "MetalMiner": "https://agmetalminer.com/feed/",
     },
+    "Energy, EV & Aerospace": {
+        "Electrek": "https://electrek.co/feed/",
+        "CleanTechnica": "https://cleantechnica.com/feed/",
+        "SpaceNews": "https://spacenews.com/feed/",
+    },
+}
 }
 PER_FEED = 12
 ATOM = "{http://www.w3.org/2005/Atom}"
