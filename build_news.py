@@ -5,7 +5,6 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 
 FEEDS = {
-    FEEDS = {
     "Computer Science & AI": {
         "Hacker News": "https://hnrss.org/frontpage",
         "Ars Technica": "https://feeds.arstechnica.com/arstechnica/index",
@@ -55,7 +54,6 @@ FEEDS = {
         "CleanTechnica": "https://cleantechnica.com/feed/",
         "SpaceNews": "https://spacenews.com/feed/",
     },
-}
 }
 PER_FEED = 12
 ATOM = "{http://www.w3.org/2005/Atom}"
