@@ -7,120 +7,103 @@ from email.utils import parsedate_to_datetime
 
 NA, EA, TW, EU, ME, SA, SE, LA = ("North America", "East Asia", "Taiwan", "Europe",
                                   "Middle East", "South Asia", "Southeast Asia", "South America")
-# domain -> [(source, feed url, home region)]. Edit freely.
-FEEDS = {
-    "Computer Science & AI": [
-        ("Hacker News", "https://hnrss.org/frontpage", NA),
-        ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index", NA),
-        ("MIT Technology Review", "https://www.technologyreview.com/feed/", NA),
-        ("InfoQ", "https://feed.infoq.com/", EU),
-        ("VentureBeat", "https://venturebeat.com/feed/", NA),
-        ("The Register", "https://www.theregister.com/headlines.atom", EU),
-        ("The New Stack", "https://thenewstack.io/feed/", NA),
-        ("Google AI Blog", "https://blog.google/technology/ai/rss/", NA),
-        ("arXiv AI", "https://rss.arxiv.org/rss/cs.AI", NA),
-    ],
-    "Silicon Valley": [
-        ("TechCrunch", "https://techcrunch.com/feed/", NA),
-        ("The Verge", "https://www.theverge.com/rss/index.xml", NA),
-        ("Wired", "https://www.wired.com/feed/rss", NA),
-        ("Engadget", "https://www.engadget.com/rss.xml", NA),
-        ("Techmeme", "https://www.techmeme.com/feed.xml", NA),
-        ("ZDNet", "https://www.zdnet.com/news/rss.xml", NA),
-    ],
-    "China & Asia": [
-        ("SCMP Tech", "https://www.scmp.com/rss/36/feed", EA),
-        ("TechNode", "https://technode.com/feed/", EA),
-        ("KrASIA", "https://kr-asia.com/feed", SE),
-        ("Nikkei Asia", "https://asia.nikkei.com/rss/feed/nar", EA),
-        ("DealStreetAsia", "https://www.dealstreetasia.com/feed/", SE),
-        ("e27", "https://e27.co/feed/", SE),
-        ("Focus Taiwan", "https://focustaiwan.tw/rss/aall.xml", TW),
-        ("Rest of World", "https://restofworld.org/feed/", LA),
-    ],
-    "India Tech": [
-        ("Inc42", "https://inc42.com/feed/", SA),
-        ("YourStory", "https://yourstory.com/feed", SA),
-        ("MediaNama", "https://www.medianama.com/feed/", SA),
-        ("ET Tech", "https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms", SA),
-        ("Analytics India", "https://analyticsindiamag.com/feed/", SA),
-    ],
-    "Middle East Tech": [
-        ("Wamda", "https://www.wamda.com/feed", ME),
-        ("Calcalist Tech", "https://www.calcalistech.com/ctech/rss", ME),
-    ],
-    "Electrical & Power": [
-        ("IEEE Spectrum", "https://spectrum.ieee.org/feeds/feed.rss", NA),
-        ("Power Engineering", "https://www.power-eng.com/feed/", NA),
-        ("Utility Dive", "https://www.utilitydive.com/feeds/news/", NA),
-    ],
-    "ECE & Semiconductors": [
-        ("EE Times", "https://www.eetimes.com/feed/", NA),
-        ("Electronics Weekly", "https://www.electronicsweekly.com/feed/", EU),
-        ("Semiconductor Engineering", "https://semiengineering.com/feed/", NA),
-        ("Hackaday", "https://hackaday.com/blog/feed/", NA),
-        ("Tom's Hardware", "https://www.tomshardware.com/feeds/all", NA),
-        ("Embedded.com", "https://www.embedded.com/feed/", NA),
-    ],
-    "Robotics & Automation": [
-        ("The Robot Report", "https://www.therobotreport.com/feed/", NA),
-        ("Robohub", "https://robohub.org/feed/", EU),
-        ("Engineering.com", "https://www.engineering.com/feed/", NA),
-    ],
-    "Mechanical & Manufacturing": [
-        ("Interesting Engineering", "https://interestingengineering.com/feed", NA),
-        ("New Atlas", "https://newatlas.com/index.rss", NA),
-        ("Phys.org Engineering", "https://phys.org/rss-feed/technology-news/engineering/", EU),
-        ("The Engineer", "https://www.theengineer.co.uk/rss", EU),
-        ("3DPrint.com", "https://3dprint.com/feed/", NA),
-    ],
-    "Automotive & EV": [
-        ("Electrek", "https://electrek.co/feed/", NA),
-        ("InsideEVs", "https://insideevs.com/rss/news/all/", NA),
-    ],
-    "Civil & Construction": [
-        ("Construction Dive", "https://www.constructiondive.com/feeds/news/", NA),
-        ("New Civil Engineer", "https://www.newcivilengineer.com/rss/", EU),
-        ("ArchDaily", "https://www.archdaily.com/feed", LA),
-        ("Dezeen", "https://www.dezeen.com/feed/", EU),
-    ],
-    "Metallurgy & Materials": [
-        ("ScienceDaily Materials", "https://www.sciencedaily.com/rss/matter_energy/materials_science.xml", NA),
-        ("Phys.org Nanotech", "https://phys.org/rss-feed/nanotech-news/", EU),
-        ("Mining.com", "https://www.mining.com/feed/", NA),
-        ("MetalMiner", "https://agmetalminer.com/feed/", NA),
-    ],
-    "Chemical & Biotech": [
-        ("Phys.org Chemistry", "https://phys.org/rss-feed/chemistry-news/", EU),
-        ("Fierce Biotech", "https://www.fiercebiotech.com/rss/xml", NA),
-        ("Labiotech", "https://www.labiotech.eu/feed/", EU),
-    ],
-    "Energy & Climate": [
-        ("CleanTechnica", "https://cleantechnica.com/feed/", NA),
-        ("Canary Media", "https://www.canarymedia.com/rss.rss", NA),
-        ("Renewable Energy World", "https://www.renewableenergyworld.com/feed/", NA),
-    ],
-    "Aerospace & Space": [
-        ("SpaceNews", "https://spacenews.com/feed/", NA),
-        ("NASA", "https://www.nasa.gov/rss/dyn/breaking_news.rss", NA),
-        ("Space.com", "https://www.space.com/feeds/all", NA),
-    ],
-    "Cybersecurity": [
-        ("Krebs on Security", "https://krebsonsecurity.com/feed/", NA),
-        ("BleepingComputer", "https://www.bleepingcomputer.com/feed/", NA),
-        ("The Hacker News", "https://feeds.feedburner.com/TheHackersNews", NA),
-        ("Schneier", "https://www.schneier.com/feed/atom/", NA),
-    ],
-    "Telecom & Networking": [
-        ("Light Reading", "https://www.lightreading.com/rss.xml", NA),
-        ("Fierce Network", "https://www.fierce-network.com/rss/xml", NA),
-    ],
-    "Research & Science": [
-        ("Phys.org Tech", "https://phys.org/rss-feed/technology-news/", EU),
-        ("ScienceDaily Tech", "https://www.sciencedaily.com/rss/top/technology.xml", NA),
-        ("Nature", "https://www.nature.com/nature.rss", EU),
-    ],
-}
+DOMAINS = [("AE","Aerospace Engineering"),("AG","Agricultural Engineering"),("AR","Architecture and Planning"),("BM","Biomedical Engineering"),
+ ("BT","Biotechnology"),("CE","Civil Engineering"),("CH","Chemical Engineering"),("CS","Computer Science & IT"),("CY","Chemistry"),
+ ("DA","Data Science & AI"),("EC","Electronics & Communication"),("EE","Electrical Engineering"),("ES","Environmental Science & Engineering"),
+ ("EY","Ecology and Evolution"),("GE","Geomatics Engineering"),("GG","Geology & Geophysics"),("IN","Instrumentation Engineering"),
+ ("MA","Mathematics"),("ME","Mechanical Engineering"),("MN","Mining Engineering"),("MT","Metallurgical Engineering"),
+ ("NM","Naval Architecture & Marine"),("PE","Petroleum Engineering"),("PH","Physics"),("PI","Production & Industrial"),
+ ("RA","Robotics & Automation"),("ST","Statistics"),("XE","Engineering Sciences"),("XH","Humanities & Social Sciences"),("XL","Life Sciences")]
+# (source, feed url, home region, domain code, industry-panel flag).
+# A code ending in * means: classify each story by keywords, and use that code if nothing matches.
+FEEDS = [
+ ("TechCrunch","https://techcrunch.com/feed/",NA,"CS*",1),("The Verge","https://www.theverge.com/rss/index.xml",NA,"CS*",1),
+ ("Wired","https://www.wired.com/feed/rss",NA,"CS*",1),("Engadget","https://www.engadget.com/rss.xml",NA,"CS*",1),
+ ("Techmeme","https://www.techmeme.com/feed.xml",NA,"CS*",1),("ZDNet","https://www.zdnet.com/news/rss.xml",NA,"CS*",1),
+ ("SCMP Tech","https://www.scmp.com/rss/36/feed",EA,"CS*",1),("TechNode","https://technode.com/feed/",EA,"CS*",1),
+ ("KrASIA","https://kr-asia.com/feed",SE,"CS*",1),("Nikkei Asia","https://asia.nikkei.com/rss/feed/nar",EA,"CS*",1),
+ ("DealStreetAsia","https://www.dealstreetasia.com/feed/",SE,"CS*",1),("e27","https://e27.co/feed/",SE,"CS*",1),
+ ("Focus Taiwan","https://focustaiwan.tw/rss/aall.xml",TW,"EC*",1),("Rest of World","https://restofworld.org/feed/",LA,"CS*",1),
+ ("Inc42","https://inc42.com/feed/",SA,"CS*",1),("YourStory","https://yourstory.com/feed",SA,"CS*",1),
+ ("MediaNama","https://www.medianama.com/feed/",SA,"CS*",1),("ET Tech","https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms",SA,"CS*",1),
+ ("Analytics India","https://analyticsindiamag.com/feed/",SA,"DA*",1),("Wamda","https://www.wamda.com/feed",ME,"CS*",1),
+ ("Calcalist Tech","https://www.calcalistech.com/ctech/rss",ME,"CS*",1),
+ ("Hacker News","https://hnrss.org/frontpage",NA,"CS*",0),("Ars Technica","https://feeds.arstechnica.com/arstechnica/index",NA,"CS*",0),
+ ("InfoQ","https://feed.infoq.com/",EU,"CS",0),("The Register","https://www.theregister.com/headlines.atom",EU,"CS*",0),
+ ("The New Stack","https://thenewstack.io/feed/",NA,"CS",0),("Krebs on Security","https://krebsonsecurity.com/feed/",NA,"CS",0),
+ ("BleepingComputer","https://www.bleepingcomputer.com/feed/",NA,"CS",0),("The Hacker News","https://feeds.feedburner.com/TheHackersNews",NA,"CS",0),
+ ("Schneier","https://www.schneier.com/feed/atom/",NA,"CS",0),
+ ("MIT Technology Review","https://www.technologyreview.com/feed/",NA,"DA*",0),("VentureBeat","https://venturebeat.com/feed/",NA,"DA*",0),
+ ("Google AI Blog","https://blog.google/technology/ai/rss/",NA,"DA",0),("arXiv AI","https://rss.arxiv.org/rss/cs.AI",NA,"DA",0),
+ ("KDnuggets","https://www.kdnuggets.com/feed",NA,"DA",0),
+ ("IEEE Spectrum","https://spectrum.ieee.org/feeds/feed.rss",NA,"EE*",0),("Power Engineering","https://www.power-eng.com/feed/",NA,"EE",0),
+ ("Utility Dive","https://www.utilitydive.com/feeds/news/",NA,"EE",0),("Renewable Energy World","https://www.renewableenergyworld.com/feed/",NA,"EE",0),
+ ("CleanTechnica","https://cleantechnica.com/feed/",NA,"EE*",0),("Electrek","https://electrek.co/feed/",NA,"ME*",0),
+ ("EE Times","https://www.eetimes.com/feed/",NA,"EC",0),("Electronics Weekly","https://www.electronicsweekly.com/feed/",EU,"EC",0),
+ ("Semiconductor Engineering","https://semiengineering.com/feed/",NA,"EC",0),("Hackaday","https://hackaday.com/blog/feed/",NA,"EC*",0),
+ ("Tom's Hardware","https://www.tomshardware.com/feeds/all",NA,"EC*",0),("Embedded.com","https://www.embedded.com/feed/",NA,"EC",0),
+ ("Light Reading","https://www.lightreading.com/rss.xml",NA,"EC*",0),("Fierce Network","https://www.fierce-network.com/rss/xml",NA,"EC*",0),
+ ("Control Engineering","https://www.controleng.com/feed/",NA,"IN",0),
+ ("The Robot Report","https://www.therobotreport.com/feed/",NA,"RA",0),("Robohub","https://robohub.org/feed/",EU,"RA",0),
+ ("Interesting Engineering","https://interestingengineering.com/feed",NA,"XE*",0),("New Atlas","https://newatlas.com/index.rss",NA,"XE*",0),
+ ("Phys.org Engineering","https://phys.org/rss-feed/technology-news/engineering/",EU,"XE",0),("The Engineer","https://www.theengineer.co.uk/rss",EU,"ME*",0),
+ ("3DPrint.com","https://3dprint.com/feed/",NA,"ME",0),("Engineering.com","https://www.engineering.com/feed/",NA,"ME*",0),
+ ("InsideEVs","https://insideevs.com/rss/news/all/",NA,"ME",0),
+ ("Supply Chain Dive","https://www.supplychaindive.com/feeds/news/",NA,"PI",0),("IndustryWeek","https://www.industryweek.com/rss.xml",NA,"PI",0),
+ ("Construction Dive","https://www.constructiondive.com/feeds/news/",NA,"CE",0),("New Civil Engineer","https://www.newcivilengineer.com/rss/",EU,"CE",0),
+ ("ArchDaily","https://www.archdaily.com/feed",LA,"AR",0),("Dezeen","https://www.dezeen.com/feed/",EU,"AR",0),
+ ("Archinect","https://archinect.com/feed/1/news",NA,"AR",0),("Planetizen","https://www.planetizen.com/feed",NA,"AR",0),
+ ("ScienceDaily Materials","https://www.sciencedaily.com/rss/matter_energy/materials_science.xml",NA,"MT*",0),
+ ("Phys.org Nanotech","https://phys.org/rss-feed/nanotech-news/",EU,"XE*",0),("MetalMiner","https://agmetalminer.com/feed/",NA,"MT",0),
+ ("Mining.com","https://www.mining.com/feed/",NA,"MN",0),("Mining Technology","https://www.mining-technology.com/feed/",EU,"MN",0),
+ ("Chemistry World","https://www.chemistryworld.com/rss-feeds/news",EU,"CH",0),
+ ("Phys.org Chemistry","https://phys.org/rss-feed/chemistry-news/",EU,"CY",0),("ScienceDaily Chemistry","https://www.sciencedaily.com/rss/matter_energy/chemistry.xml",NA,"CY",0),
+ ("Fierce Biotech","https://www.fiercebiotech.com/rss/xml",NA,"BT",0),("Labiotech","https://www.labiotech.eu/feed/",EU,"BT",0),
+ ("GEN","https://www.genengnews.com/feed/",NA,"BT",0),
+ ("Medgadget","https://www.medgadget.com/feed",NA,"BM",0),("MassDevice","https://www.massdevice.com/feed/",NA,"BM",0),
+ ("Medical Xpress","https://medicalxpress.com/rss-feed/",EU,"BM",0),
+ ("SpaceNews","https://spacenews.com/feed/",NA,"AE",0),("NASA","https://www.nasa.gov/rss/dyn/breaking_news.rss",NA,"AE",0),
+ ("Space.com","https://www.space.com/feeds/all",NA,"AE",0),("Phys.org Space","https://phys.org/rss-feed/space-news/",EU,"AE",0),
+ ("AgFunderNews","https://agfundernews.com/feed",NA,"AG",0),
+ ("Canary Media","https://www.canarymedia.com/rss.rss",NA,"ES",0),("Mongabay","https://news.mongabay.com/feed/",SE,"ES",0),
+ ("Carbon Brief","https://www.carbonbrief.org/feed/",EU,"ES",0),
+ ("Phys.org Ecology","https://phys.org/rss-feed/biology-news/ecology/",EU,"EY",0),("ScienceDaily Ecology","https://www.sciencedaily.com/rss/plants_animals/ecology.xml",NA,"EY",0),
+ ("Geospatial World","https://www.geospatialworld.net/feed/",SA,"GE",0),("Directions Magazine","https://www.directionsmag.com/rss",NA,"GE",0),
+ ("ScienceDaily Geology","https://www.sciencedaily.com/rss/earth_climate/geology.xml",NA,"GG",0),("Eos","https://eos.org/feed",NA,"GG",0),
+ ("Phys.org Earth","https://phys.org/rss-feed/earth-news/",EU,"GG",0),
+ ("Quanta Magazine","https://www.quantamagazine.org/feed/",NA,"MA",0),("ScienceDaily Math","https://www.sciencedaily.com/rss/computers_math/mathematics.xml",NA,"MA",0),
+ ("gCaptain","https://gcaptain.com/feed/",NA,"NM",0),("Marine Insight","https://www.marineinsight.com/feed/",SA,"NM",0),
+ ("Naval Technology","https://www.naval-technology.com/feed/",EU,"NM",0),
+ ("Oilprice","https://oilprice.com/rss/main",NA,"PE",0),("Rigzone","https://www.rigzone.com/news/rss/rigzone_latest.aspx",NA,"PE",0),
+ ("Physics World","https://physicsworld.com/feed/",EU,"PH",0),("Phys.org Physics","https://phys.org/rss-feed/physics-news/",EU,"PH",0),
+ ("ScienceDaily Physics","https://www.sciencedaily.com/rss/matter_energy/physics.xml",NA,"PH",0),
+ ("ScienceDaily Statistics","https://www.sciencedaily.com/rss/computers_math/statistics.xml",NA,"ST",0),
+ ("Nature","https://www.nature.com/nature.rss",EU,"XE*",0),("Phys.org Tech","https://phys.org/rss-feed/technology-news/",EU,"XE*",0),
+ ("ScienceDaily Tech","https://www.sciencedaily.com/rss/top/technology.xml",NA,"XE*",0),
+ ("ScienceDaily Society","https://www.sciencedaily.com/rss/science_society.xml",NA,"XH",0),
+ ("Phys.org Social Sciences","https://phys.org/rss-feed/science-news/social-sciences/",EU,"XH",0),
+ ("Phys.org Biology","https://phys.org/rss-feed/biology-news/",EU,"XL",0),("ScienceDaily Biology","https://www.sciencedaily.com/rss/plants_animals.xml",NA,"XL",0),
+]
+# Keyword -> domain, checked in this order (first match wins) for feeds marked with *.
+DOMAIN_WORDS = [
+ ("RA",r"robot|humanoid|cobot|exoskeleton|autonomous"),("GE",r"geospatial|lidar|remote sensing|surveying|gnss|geomatic"),
+ ("NM",r"shipbuilding|submarine|naval|maritime|offshore|vessel"),("MN",r"mining|miner\b|quarry"),
+ ("MT",r"metallurg|steel|alloy|aluminium|aluminum|titanium|smelt"),("PE",r"petroleum|crude|drilling|lng\b|opec|shale"),
+ ("AE",r"aerospace|aircraft|aviation|rocket|satellite|spacecraft|spacex|hypersonic|jet engine"),
+ ("AG",r"agricultur|farming|crop|irrigation|agritech"),("AR",r"architect|urban planning|skyscraper"),
+ ("BM",r"biomedical|medical device|implant|prosthe|surgical|brain-computer"),("BT",r"biotech|genomic|crispr|gene editing|vaccine|mrna"),
+ ("GG",r"geolog|seismic|earthquake|volcan|tectonic"),("CE",r"bridge|tunnel|highway|infrastructure|construction|concrete|railway"),
+ ("DA",r"artificial intelligence|ai\b|machine learning|llm|neural network|deep learning|chatgpt|openai|generative"),
+ ("EC",r"semiconductor|chip|transistor|wafer|lithography|5g|6g|wireless|antenna|fpga|microcontroller|vlsi|tsmc|photonic"),
+ ("EE",r"power grid|grid|transformer|substation|battery|solar|wind turbine|energy storage|inverter|nuclear|electricity"),
+ ("CH",r"chemical engineering|refinery|catalyst|polymer|petrochemical|electrolyzer|hydrogen"),("CY",r"chemistry|molecule|chemist"),
+ ("PH",r"physics|quantum|particle|photon|laser|superconduct|fusion|plasma"),("MA",r"mathematic|theorem|algebra|conjecture"),
+ ("ME",r"mechanical|turbine|manufactur|3d print|additive|hydraulic|machining|electric vehicle|ev\b"),
+ ("PI",r"supply chain|factory|industrial|production line|logistics"),("IN",r"instrumentation|metrology|scada|calibration"),
+ ("ES",r"climate|emission|pollution|carbon|environmental|wildfire|recycl|biodiversity"),("EY",r"ecology|ecosystem|species|wildlife|conservation"),
+ ("ST",r"statistic|probability|bayesian"),("XL",r"biology|protein|genetic|neuroscience|microbio"),
+ ("CS",r"software|programming|open source|developer|cloud|database|compiler|linux|app\b|startup"),
+]
 PER_FEED = 10
 ATOM = "{http://www.w3.org/2005/Atom}"
 # First match wins; otherwise the source's home region is used.
@@ -134,6 +117,13 @@ REGION_WORDS = [
     (LA, r"brazil|brazilian|sao paulo|são paulo|argentina|chile|colombia|latin america"),
     (NA, r"silicon valley|california|texas|boston|seattle|canada|nasa|nvidia|intel|apple|google|microsoft|openai|tesla|u\.s\.|american"),
 ]
+
+def domain_of(text, default):
+    low = text.lower()
+    for code, pat in DOMAIN_WORDS:
+        if re.search(r"\b(?:" + pat + r")", low):
+            return code
+    return default
 
 def region_of(text, default):
     low = text.lower()
@@ -158,7 +148,7 @@ def parse_date(s):
     return int((d if d.tzinfo else d.replace(tzinfo=timezone.utc)).timestamp())
 
 def fetch(job):
-    domain, name, url, home = job
+    name, url, home, domain, ind = job
     out = []
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 personal-news-reader"})
@@ -172,7 +162,7 @@ def fetch(job):
             ts = parse_date(e.findtext("pubDate") or e.findtext(ATOM + "updated") or e.findtext(ATOM + "published") or "")
             summ = clean(e.findtext("description") or e.findtext(ATOM + "summary") or e.findtext(ATOM + "content") or "")
             if title and link.startswith(("http://", "https://")):
-                out.append({"c": domain, "s": name, "t": title, "l": link, "d": ts, "x": summ,
+                out.append({"c": domain_of(title + " " + summ, domain[:-1]) if domain.endswith("*") else domain, "n": ind, "s": name, "t": title, "l": link, "d": ts, "x": summ,
                             "r": region_of(title + " " + summ, home)})
     except Exception as ex:
         print(f"skip {name}: {ex}")
@@ -180,11 +170,10 @@ def fetch(job):
     return out[:PER_FEED]
 
 def main():
-    jobs = [(d, n, u, r) for d, fl in FEEDS.items() for n, u, r in fl]
-    with ThreadPoolExecutor(10) as ex:
-        items = [i for r in ex.map(fetch, jobs) for i in r]
+    with ThreadPoolExecutor(12) as ex:
+        items = [i for r in ex.map(fetch, FEEDS) for i in r]
     now = datetime.now(timezone.utc)
-    data = {"cats": list(FEEDS), "items": items, "built": int(now.timestamp()),
+    data = {"domains": DOMAINS, "items": items, "built": int(now.timestamp()),
             "sources": len({i["s"] for i in items}), "every": 10}
     blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     page = PAGE.replace("{{DATA}}", blob)
@@ -323,7 +312,7 @@ nav{width:100%}.r{width:100%}.sb{flex:1;width:auto}.grid,.two{grid-template-colu
  </section>
  <section class="blk"><div class="trend"><div class="th"><span>Trending Now</span><span class="mono mute">Highest cross-publisher velocity</span></div><div class="tg4" id="trend"></div></div></section>
  <section class="blk" id="regions"><h2 class="sec">Global Technology Regions</h2><p class="sub">Track engineering hubs, research institutions, and industrial ecosystems worldwide.</p><div class="rg" id="rg"></div></section>
- <section class="blk" id="domains"><h2 class="sec">Engineering Domains</h2><p class="sub">Cross-disciplinary coverage spanning hardware, physical systems, materials, and computing.</p><div class="dm" id="dm"></div></section>
+ <section class="blk" id="domains"><h2 class="sec">Engineering Domains</h2><p class="sub">All 30 GATE 2027 test papers: pick a discipline to see its latest news.</p><div class="dm" id="dm"></div></section>
  <section class="blk two"><div class="pn" id="research"><div class="ph"><span>Research &amp; Scientific Discoveries</span></div><div id="resL"></div></div>
  <div class="pn" id="industry"><div class="ph"><span>Industry &amp; Startup News</span></div><div id="indL"></div></div></section>
 </main>
@@ -343,7 +332,8 @@ function ago(ts){if(!ts)return"";var m=Math.max(1,Math.round((NOW-ts)/60));retur
 var MO=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function hm(t){var d=new Date(t*1000);return ("0"+d.getUTCHours()).slice(-2)+":"+("0"+d.getUTCMinutes()).slice(-2)}
 function dmy(t){var d=new Date(t*1000);return MO[d.getUTCMonth()]+" "+d.getUTCDate()+", "+d.getUTCFullYear()}
-function tag(i){return i.r+" · "+i.c}
+var DN={};D.domains.forEach(function(d){DN[d[0]]=d[1]});
+function tag(i){return i.r+" · "+DN[i.c]}
 function persist(){try{localStorage.setItem("rt_saved",JSON.stringify(Object.keys(saved).map(function(k){return saved[k]})))}catch(e){}$("savedN").textContent=Object.keys(saved).length}
 function saveBtn(i,label){var b=h("button","sv");b.type="button";var go=function(){var on=!!saved[i.l];b.setAttribute("aria-pressed",on);b.textContent=(on?"Saved":label||"Save")};
  b.onclick=function(){if(saved[i.l])delete saved[i.l];else saved[i.l]=i;persist();go();if(S.saved)renderFeed()};go();return b}
@@ -357,7 +347,7 @@ function renderTop(){
  var d=$("disp");disp.forEach(function(i){var a=h("a","dp");a.href=i.l;a.target="_blank";a.rel="noopener";
   var r=h("div","row mono");r.appendChild(h("span","tg",tag(i)));r.appendChild(h("span","mute",ago(i.d)));a.appendChild(r);
   a.appendChild(h("h4","",i.t));a.appendChild(h("div","mono mute",i.s));d.appendChild(a)});
- var p=h("div","pills");p.appendChild(h("span","pill t","Top story"));p.appendChild(h("span","pill",hero.r));p.appendChild(h("span","pill",hero.c));
+ var p=h("div","pills");p.appendChild(h("span","pill t","Top story"));p.appendChild(h("span","pill",hero.r));p.appendChild(h("span","pill",DN[hero.c]));
  var H=$("hero");H.appendChild(p);H.appendChild(h("h1","hl",hero.t));
  if(hero.x)H.appendChild(h("p","sum",hero.x));
  var m=h("div","meta");m.appendChild(h("span","mono",hero.s));m.appendChild(h("span","mono mute","Published "+dmy(hero.d)+", "+hm(hero.d)+" UTC"));
@@ -367,7 +357,7 @@ function renderTop(){
 function filtered(){var q=S.q.toLowerCase(),rg=RANGES.filter(function(r){return r[0]==S.range})[0][2],noF=!S.q&&!S.region&&!S.domain&&!S.saved;
  var pool=S.saved?Object.keys(saved).map(function(k){return saved[k]}).sort(function(a,b){return b.d-a.d}):all;
  return pool.filter(function(i){if(noF&&used[i.l])return false;if(S.region&&i.r!=S.region)return false;if(S.domain&&i.c!=S.domain)return false;
-  if(rg&&NOW-i.d>rg)return false;if(q&&(i.t+" "+i.s+" "+i.x+" "+i.r+" "+i.c).toLowerCase().indexOf(q)<0)return false;return true})}
+  if(rg&&NOW-i.d>rg)return false;if(q&&(i.t+" "+i.s+" "+i.x+" "+i.r+" "+DN[i.c]).toLowerCase().indexOf(q)<0)return false;return true})}
 function renderFeed(){var rows=filtered(),g=$("grid");g.textContent="";
  rows.slice(0,S.shown).forEach(function(i){var c=h("article","card");var b=h("div","cb"),r=h("div","row mono");
   r.appendChild(h("span","tg",tag(i)));r.appendChild(h("span","mute",ago(i.d)));b.appendChild(r);
@@ -375,7 +365,7 @@ function renderFeed(){var rows=filtered(),g=$("grid");g.textContent="";
   var f=h("div","cf");f.appendChild(h("span","",i.s));f.appendChild(saveBtn(i));c.appendChild(f);g.appendChild(c)});
  if(!rows.length)g.appendChild(h("div","empty",S.saved?"You have not saved any articles yet.":"No headlines match these filters."));
  $("more").hidden=rows.length<=S.shown;
- var fl=$("fl");fl.textContent="";var act=[["region",S.region],["domain",S.domain],["q",S.q?"“"+S.q+"”":""],["saved",S.saved?"Saved only":""]].filter(function(x){return x[1]});
+ var fl=$("fl");fl.textContent="";var act=[["region",S.region],["domain",DN[S.domain]||""],["q",S.q?"“"+S.q+"”":""],["saved",S.saved?"Saved only":""]].filter(function(x){return x[1]});
  if(act.length){fl.appendChild(h("span","","Showing "+rows.length+" for:"));act.forEach(function(x){var b=h("button","ch",x[1]+"  ×");b.type="button";
   b.onclick=function(){if(x[0]=="q"){$("q").value="";S.q=""}else if(x[0]=="saved"){S.saved=false;$("savedBtn").setAttribute("aria-pressed",false)}else S[x[0]]="";S.shown=12;renderAll()};fl.appendChild(b)})}}
 function renderRange(){var r=$("rng");r.textContent="";RANGES.forEach(function(x){var b=h("button","ch",x[1]);b.type="button";b.setAttribute("aria-pressed",S.range==x[0]);
@@ -384,8 +374,8 @@ function toFeed(){location.hash="latest";$("latest").scrollIntoView()}
 function renderRegions(){var r=$("rg");r.textContent="";Object.keys(REG).forEach(function(n){var cnt=all.filter(function(i){return i.r==n}).length;
  var b=h("button","rc");b.type="button";b.setAttribute("aria-pressed",S.region==n);var t=h("div","top2");t.appendChild(h("b","",n));t.appendChild(h("span","mono acc",String(cnt)));
  b.appendChild(t);b.appendChild(h("p","",REG[n]));b.onclick=function(){S.region=S.region==n?"":n;S.shown=12;renderAll();toFeed()};r.appendChild(b)})}
-function renderDomains(){var r=$("dm");r.textContent="";D.cats.forEach(function(n){var b=h("button","ch",n);b.type="button";b.setAttribute("aria-pressed",S.domain==n);
- b.onclick=function(){S.domain=S.domain==n?"":n;S.shown=12;renderAll();toFeed()};r.appendChild(b)})}
+function renderDomains(){var r=$("dm");r.textContent="";D.domains.forEach(function(d){var n=all.filter(function(i){return i.c==d[0]}).length,b=h("button","ch",d[1]+"  "+n);b.type="button";
+ b.title=d[0];b.setAttribute("aria-pressed",S.domain==d[0]);b.onclick=function(){S.domain=S.domain==d[0]?"":d[0];S.shown=12;renderAll();toFeed()};r.appendChild(b)})}
 function list(el,rows,meta){var e=$(el);rows.forEach(function(i){var a=h("a","li");a.href=i.l;a.target="_blank";a.rel="noopener";a.appendChild(h("div","mono tg",tag(i)));
  a.appendChild(h("h4","",i.t));a.appendChild(h("div","mono mute",i.s+" · "+dmy(i.d)));e.appendChild(a)});if(!rows.length)e.appendChild(h("p","sub","Nothing fetched for this section yet."))}
 var STOP="the a an and or of to in on for with from by at as is are be new how why what its it this that after over into says say will more than about up out can could via has have not you your their they just one two".split(" ");
@@ -398,8 +388,9 @@ function renderTrend(){var t=$("trend"),tr=trending();tr.forEach(function(x){var
  if(!tr.length)t.appendChild(h("p","sub","Trends appear once several publishers cover the same topic."))}
 function renderAll(){renderFeed();renderRegions();renderDomains()}
 renderTop();renderRange();renderAll();renderTrend();persist();
-list("resL",all.filter(function(i){return i.c=="Research & Science"||i.c=="Chemical & Biotech"||i.c=="Metallurgy & Materials"}).slice(0,3));
-list("indL",all.filter(function(i){return i.c=="Silicon Valley"||i.c=="India Tech"||i.c=="China & Asia"||i.c=="Middle East Tech"}).slice(0,3));
+var RES=["PH","CY","MA","XE","XL","BT","BM","GG","EY","ST"];
+list("resL",all.filter(function(i){return RES.indexOf(i.c)>=0}).slice(0,3));
+list("indL",all.filter(function(i){return i.n}).slice(0,3));
 $("q").oninput=function(e){S.q=e.target.value.trim();S.shown=12;renderFeed()};
 $("q").onkeydown=function(e){if(e.key=="Enter")toFeed()};
 $("more").onclick=function(){S.shown+=12;renderFeed()};
