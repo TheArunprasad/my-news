@@ -283,7 +283,7 @@ def main():
 
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RealTechster</title>
+<title>RealTechster</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 28 28%27 fill=%27none%27%3E%3Crect width=%2728%27 height=%2728%27 rx=%276%27 fill=%27%23101418%27/%3E%3Cpath d=%27M14 3 23.5 8.5v11L14 25 4.5 19.5v-11L14 3Z%27 stroke=%27%2393ccff%27 stroke-width=%271.8%27 stroke-linejoin=%27round%27/%3E%3Cpath d=%27M8 14.5h2.8l2.1-5 3 9.5 2.1-4.5H20%27 stroke=%27%232fd4b5%27 stroke-width=%271.9%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500&family=Red+Hat+Display:wght@400;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -296,6 +296,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:po
 .hd{background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
 .hd .wrap{height:64px;display:flex;align-items:center;justify-content:space-between;gap:16px}
 .l{display:flex;align-items:center;gap:24px;min-width:0}
+.brand .tx{color:var(--acc)}
 .brand{display:flex;align-items:center;gap:10px;font:600 18px 'Red Hat Display',sans-serif;letter-spacing:-.025em;flex:none}
 nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
 nav a{padding:6px 12px;border-radius:6px;font-size:14px;color:var(--mute);white-space:nowrap}
@@ -402,7 +403,7 @@ nav{width:100%}.r{width:100%}.sb{flex:1;width:auto}.grid,.two{grid-template-colu
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body id="top">
 <header class="hd"><div class="wrap">
- <div class="l"><a class="brand" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" stroke="#93ccff" stroke-width="2"/><path d="M8 19V7h6a3.5 3.5 0 0 1 0 7H8m6 0 4 5" stroke="#93ccff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>RealTechster</a>
+ <div class="l"><a class="brand" href="#top" aria-label="RealTechster home"><svg width="30" height="30" viewBox="0 0 28 28" fill="none" aria-hidden="true"><defs><linearGradient id="lg" x1="3" y1="2" x2="25" y2="26" gradientUnits="userSpaceOnUse"><stop stop-color="#93ccff"/><stop offset="1" stop-color="#2fd4b5"/></linearGradient></defs><path d="M14 2.2 24.2 8v12L14 25.8 3.8 20V8L14 2.2Z" fill="rgba(147,204,255,.10)" stroke="url(#lg)" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.6 14.6h3l2.1-5.2 3.1 9.6 2.2-4.4h2.4" stroke="url(#lg)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Real<span class="tx">Techster</span></span></a>
  <nav id="nav"><a href="#top" aria-current="true">Home</a><a href="#latest">Latest</a><a href="#regions">Regions</a><a href="#domains">Engineering</a><a href="#jobs">Jobs</a><a href="#industry">Industries</a><a href="#research">Research</a></nav></div>
  <div class="r"><label class="sb"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#bec7d3" stroke-width="1.5"/><path d="m11 11 3.5 3.5" stroke="#bec7d3" stroke-width="1.5" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search Taiwan chips, Boston AI..." aria-label="Search headlines"></label>
  <button class="btn" id="savedBtn" aria-pressed="false">Saved <span class="badge" id="savedN">0</span></button></div>
@@ -419,7 +420,7 @@ nav{width:100%}.r{width:100%}.sb{flex:1;width:auto}.grid,.two{grid-template-colu
  </section>
  <section class="blk"><div class="trend"><div class="th"><span>Trending Now</span><span class="mono mute">Highest cross-publisher velocity</span></div><div class="tg4" id="trend"></div></div></section>
  <section class="blk" id="regions"><h2 class="sec">Global Technology Regions</h2><p class="sub">Track engineering hubs, research institutions, and industrial ecosystems worldwide.</p><div class="rg" id="rg"></div></section>
- <section class="blk" id="domains"><h2 class="sec">Engineering Domains</h2><p class="sub">All 30 GATE 2027 test papers: pick a discipline to see its latest news.</p><div class="dm" id="dm"></div></section>
+ <section class="blk" id="domains"><h2 class="sec" style="margin-bottom:18px">Engineering Domains</h2><div class="dm" id="dm"></div></section>
  <section class="blk" id="jobs"><h2 class="sec">Jobs by Engineering Domain</h2><p class="sub">Live openings sorted into the same 30 domains, plus one-tap searches on the big job sites.</p>
   <div class="jc"><select class="sel" id="jdom" aria-label="Domain"></select><div class="rng" id="jtype"></div></div>
   <div class="fl" id="jsearch"></div><div class="grid" id="jgrid"></div><button class="btn" id="jmore" hidden>Show more jobs</button></section>
