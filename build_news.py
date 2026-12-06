@@ -283,7 +283,7 @@ def main():
 
 PAGE = r"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="600"><title>RealTechster</title>
+<title>RealTechster</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500&family=Red+Hat+Display:wght@400;600;700&family=Source+Code+Pro:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -518,10 +518,15 @@ renderJobs();
 var RES=["PH","CY","MA","XE","XL","BT","BM","GG","EY","ST"];
 list("resL",all.filter(function(i){return RES.indexOf(i.c)>=0}).slice(0,3));
 list("indL",all.filter(function(i){return i.n}).slice(0,3));
+function tick(){var m=Math.max(0,Math.floor((Date.now()/1000-D.built)/60));
+ $("next").textContent="Updated "+(m<1?"just now":m<60?m+" min ago":Math.floor(m/60)+" h ago")+" · checks for new data every few minutes · "+D.sources+" sources"+(m>30?" · waiting for next sync":"")}
+function check(manual){fetch(location.pathname+"?c="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){var m=t.match(/"built":\s*(\d+)/);
+ if(m&&+m[1]>D.built){location.replace(location.pathname+"?v="+m[1]+location.hash)}else if(manual){var b=$("sync"),o=b.textContent;b.textContent="Up to date";setTimeout(function(){b.textContent=o},2000)}}).catch(function(){})}
+tick();setInterval(tick,30000);setInterval(check,180000);document.addEventListener("visibilitychange",function(){if(!document.hidden)check()});
 $("q").oninput=function(e){S.q=e.target.value.trim();S.shown=12;renderFeed()};
 $("q").onkeydown=function(e){if(e.key=="Enter")toFeed()};
 $("more").onclick=function(){S.shown+=12;renderFeed()};
-$("sync").onclick=function(){location.reload()};
+$("sync").onclick=function(){check(true)};
 $("savedBtn").onclick=function(){S.saved=!S.saved;this.setAttribute("aria-pressed",S.saved);this.classList.toggle("on",S.saved);S.shown=12;renderFeed();if(S.saved)toFeed()};
 document.querySelectorAll("#nav a").forEach(function(a){a.onclick=function(){document.querySelectorAll("#nav a").forEach(function(x){x.removeAttribute("aria-current")});a.setAttribute("aria-current","true")}});
 </script></body></html>"""
