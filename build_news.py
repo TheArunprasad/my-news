@@ -225,13 +225,11 @@ nav a:hover{color:var(--ink)}nav a[aria-current=true]{background:var(--s1);color
 .st .sep{color:var(--line)}.st .sync{margin-left:auto;background:none;border:0;color:var(--acc);font:inherit;display:flex;gap:6px;align-items:center}
 main{padding:32px 0 8px}
 .top{display:grid;grid-template-columns:repeat(12,1fr);gap:24px}
-.vis{grid-column:span 8;min-height:340px;border:1px solid var(--line);border-radius:10px;background:radial-gradient(120% 120% at 20% 10%,var(--sel),var(--s1) 55%,var(--deep));display:flex;align-items:flex-end;padding:22px;overflow:hidden}
-.vis span{font:700 clamp(28px,5vw,56px)/1 'Red Hat Display',sans-serif;color:rgba(147,204,255,.13);letter-spacing:-.03em}
-.disp{grid-column:span 4;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.disp{grid-column:1/-1;background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
 .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .dh b{font:600 15px 'Red Hat Display',sans-serif;font-weight:600}
 .mono{font:500 11px 'Source Code Pro',monospace}.acc{color:var(--acc)}.mute{color:var(--mute)}
-.dp{display:block;padding:14px 0;border-top:1px solid var(--line)}.dp:first-of-type{border-top:0}
+.dpg{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.dp{display:block;padding:10px 0 4px}
 .dp h4{margin:6px 0 4px;font:600 15px/1.3 'Red Hat Display',sans-serif}
 .dp .row{display:flex;justify-content:space-between}
 .tg{text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
@@ -254,7 +252,6 @@ section.blk{margin-top:56px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .card{background:var(--s1);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
 .card:hover{border-color:var(--soft)}
-.img{height:150px;background:linear-gradient(135deg,var(--s2),var(--deep));border-bottom:1px solid var(--line)}
 .cb{padding:16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
 .cb .row{display:flex;justify-content:space-between;gap:8px}
 .cb h3{margin:0;font:600 18px/1.3 'Red Hat Display',sans-serif}
@@ -286,9 +283,25 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:26px 0 40px}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
 footer b{font:600 17px 'Red Hat Display',sans-serif}footer p{margin:4px 0 0;color:var(--mute);font-size:13px}
 footer nav a{font-size:13px}
-@media(max-width:1000px){.vis,.disp{grid-column:1/-1}.grid{grid-template-columns:repeat(2,1fr)}.tg4,.rg{grid-template-columns:repeat(2,1fr)}.sb{width:190px}}
+/* liquid glass */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(38% 34% at 12% 8%,rgba(0,153,230,.38),transparent 70%),radial-gradient(34% 30% at 88% 22%,rgba(140,90,255,.30),transparent 70%),radial-gradient(40% 34% at 55% 62%,rgba(0,200,170,.16),transparent 70%),radial-gradient(40% 34% at 15% 92%,rgba(255,120,160,.16),transparent 70%)}
+.card,.disp,.trend,.pn,.rc,.tcard{background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 45%,rgba(255,255,255,.07));-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.04),0 8px 28px rgba(0,0,0,.28)}
+.tcard{background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
+.card{position:relative;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.14),transparent 55%)}
+.card:hover{transform:translateY(-3px);border-color:rgba(147,204,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 14px 36px rgba(0,0,0,.38)}
+.card .cf{border-top-color:rgba(255,255,255,.12);position:relative;z-index:1}.cb{position:relative;z-index:1}
+.hd{background:rgba(16,20,24,.62);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border-bottom-color:rgba(255,255,255,.12)}
+.st{background:rgba(11,14,19,.55);border-bottom-color:rgba(255,255,255,.1)}
+.ch,.btn,.sb,.pill{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ch,.sb,.btn:not(.p),.pill{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}
+.ch[aria-pressed=true],.pill.t{background:rgba(147,204,255,.20);border-color:rgba(147,204,255,.6)}
+.dp,.li{border-top-color:rgba(255,255,255,.12)}.dp:first-of-type,.li:first-of-type{border-top-color:transparent}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.disp,.trend,.pn,.rc,.tcard{background:#1d2025}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+@media(max-width:1000px){.dpg{grid-template-columns:1fr;gap:0}.dp{border-top:1px solid var(--line)}.grid{grid-template-columns:repeat(2,1fr)}.tg4,.rg{grid-template-columns:repeat(2,1fr)}.sb{width:190px}}
 @media(max-width:700px){.wrap{padding:0 16px}.hd .wrap{height:auto;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}.l{width:100%;flex-direction:column;align-items:flex-start;gap:6px}
-nav{width:100%}.r{width:100%}.sb{flex:1;width:auto}.grid,.two{grid-template-columns:1fr}.tg4,.rg{grid-template-columns:1fr}.vis{min-height:180px}html{scroll-padding-top:150px}
+nav{width:100%}.r{width:100%}.sb{flex:1;width:auto}.grid,.two{grid-template-columns:1fr}.tg4,.rg{grid-template-columns:1fr}html{scroll-padding-top:150px}
 .st .sync{margin-left:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body id="top">
@@ -301,8 +314,7 @@ nav{width:100%}.r{width:100%}.sb{flex:1;width:auto}.grid,.two{grid-template-colu
 <div class="st"><div class="wrap"><span><i class="dot"></i>Automated Feed Active</span><span class="sep">|</span><span id="last"></span><span class="sep">|</span><span id="next"></span>
  <button class="sync" id="sync" type="button">Sync now</button></div></div>
 <main class="wrap">
- <div class="top"><div class="vis" id="vis"><span id="visT"></span></div>
- <aside class="disp"><div class="dh"><b>Dispatches</b><span class="mono acc">3 briefings</span></div><div id="disp"></div></aside></div>
+ <div class="top"><aside class="disp"><div class="dh"><b>Dispatches</b><span class="mono acc">3 briefings</span></div><div class="dpg" id="disp"></div></aside></div>
  <article class="hero" id="hero"></article>
  <section class="blk" id="latest">
   <div class="fh"><div><h2 class="sec">Latest Global News</h2><p class="sub">Continuously aggregated and classified from verified international publications.</p></div>
@@ -341,7 +353,7 @@ function renderTop(){
  $("last").textContent="Last synced: "+dmy(D.built)+" · "+hm(D.built)+" UTC";
  $("next").textContent="Next sync: "+hm(D.built+D.every*60)+" UTC ("+D.every+"m) · "+D.sources+" verified sources";
  if(!hero){$("hero").appendChild(h("p","sub","No headlines were fetched yet. Run the update workflow again."));return}
- $("visT").textContent=hero.c;
+ 
  var d=$("disp");disp.forEach(function(i){var a=h("a","dp");a.href=i.l;a.target="_blank";a.rel="noopener";
   var r=h("div","row mono");r.appendChild(h("span","tg",tag(i)));r.appendChild(h("span","mute",ago(i.d)));a.appendChild(r);
   a.appendChild(h("h4","",i.t));a.appendChild(h("div","mono mute",i.s));d.appendChild(a)});
@@ -357,7 +369,7 @@ function filtered(){var q=S.q.toLowerCase(),rg=RANGES.filter(function(r){return 
  return pool.filter(function(i){if(noF&&used[i.l])return false;if(S.region&&i.r!=S.region)return false;if(S.domain&&i.c!=S.domain)return false;
   if(rg&&NOW-i.d>rg)return false;if(q&&(i.t+" "+i.s+" "+i.x+" "+i.r+" "+i.c).toLowerCase().indexOf(q)<0)return false;return true})}
 function renderFeed(){var rows=filtered(),g=$("grid");g.textContent="";
- rows.slice(0,S.shown).forEach(function(i){var c=h("article","card");c.appendChild(h("div","img"));var b=h("div","cb"),r=h("div","row mono");
+ rows.slice(0,S.shown).forEach(function(i){var c=h("article","card");var b=h("div","cb"),r=h("div","row mono");
   r.appendChild(h("span","tg",tag(i)));r.appendChild(h("span","mute",ago(i.d)));b.appendChild(r);
   var t=h("h3");var a=h("a","",i.t);a.href=i.l;a.target="_blank";a.rel="noopener";t.appendChild(a);b.appendChild(t);if(i.x)b.appendChild(h("p","",i.x));c.appendChild(b);
   var f=h("div","cf");f.appendChild(h("span","",i.s));f.appendChild(saveBtn(i));c.appendChild(f);g.appendChild(c)});
