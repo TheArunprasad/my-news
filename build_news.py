@@ -169,12 +169,83 @@ def fetch(job):
     out.sort(key=lambda x: x["d"], reverse=True)
     return out[:PER_FEED]
 
+def jget(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 personal-news-reader", "Accept": "application/json"})
+    return json.loads(urllib.request.urlopen(req, timeout=25).read())
+
+def job_domain(title, extra=""):
+    c = domain_of(title + " " + extra, None)
+    if c:
+        return c
+    low = title.lower()
+    if re.search(r"data|analyst|scientist", low): return "DA"
+    if re.search(r"developer|programmer|devops|software|frontend|backend|full.?stack", low): return "CS"
+    if re.search(r"engineer|technician|researcher|architect", low): return "XE"
+    return None
+
+def job_type(title):
+    low = title.lower()
+    if re.search(r"\bintern(ship)?s?\b|\btrainee\b", low): return "Internship"
+    if re.search(r"part.?time", low): return "Part-time"
+    if re.search(r"contract|freelance", low): return "Contract"
+    return "Full-time"
+
+def mk(title, co, loc, url, ts, rem, extra, src, ty=None):
+    title = html.unescape(title or "").strip()
+    code = job_domain(title, extra)
+    if not (title and code and (url or "").startswith("http")):
+        return None
+    return {"t": title, "co": html.unescape(co or "").strip(), "loc": loc or "", "l": url, "d": ts,
+            "c": code, "rem": bool(rem), "ty": ty or job_type(title), "s": src}
+
+TYPES = {"full_time": "Full-time", "part_time": "Part-time", "contract": "Contract", "internship": "Internship", "freelance": "Contract"}
+
+def jobs_remotive():
+    return [mk(j["title"], j.get("company_name"), j.get("candidate_required_location"), j["url"], parse_date(j.get("publication_date", "")),
+               True, j.get("category", "") + " " + " ".join(j.get("tags", [])), "Remotive", TYPES.get(j.get("job_type")))
+            for j in jget("https://remotive.com/api/remote-jobs?limit=150")["jobs"]]
+
+def jobs_remoteok():
+    return [mk(j.get("position", ""), j.get("company"), j.get("location") or "Remote", j.get("url", ""), parse_date(j.get("date", "")),
+               True, " ".join(j.get("tags", [])), "RemoteOK") for j in jget("https://remoteok.com/api")[1:] if isinstance(j, dict)]
+
+def jobs_arbeitnow():
+    return [mk(j["title"], j.get("company_name"), j.get("location"), j["url"], int(j.get("created_at") or 0),
+               j.get("remote"), " ".join(j.get("tags", [])), "Arbeitnow") for j in jget("https://www.arbeitnow.com/api/job-board-api")["data"]]
+
+def jobs_jobicy():
+    out = []
+    for j in jget("https://jobicy.com/api/v2/remote-jobs?count=50")["jobs"]:
+        jt = j.get("jobType")
+        jt = (jt[0] if isinstance(jt, list) and jt else jt or "").lower().replace("-", "_").replace(" ", "_")
+        out.append(mk(j["jobTitle"], j.get("companyName"), j.get("jobGeo"), j["url"], parse_date(j.get("pubDate", "")),
+                      True, " ".join(j.get("jobIndustry", [])) if isinstance(j.get("jobIndustry"), list) else "", "Jobicy", TYPES.get(jt)))
+    return out
+
+def jobs_freejobalert():
+    req = urllib.request.Request("https://www.freejobalert.com/feed/", headers={"User-Agent": "Mozilla/5.0 personal-news-reader"})
+    root = ET.fromstring(urllib.request.urlopen(req, timeout=25).read())
+    return [mk(e.findtext("title") or "", "", "India", (e.findtext("link") or "").strip(), parse_date(e.findtext("pubDate") or ""),
+               False, "", "FreeJobAlert", "Government") for e in root.iter("item")]
+
+def collect_jobs():
+    out, seen = [], set()
+    for fn in (jobs_remotive, jobs_remoteok, jobs_arbeitnow, jobs_jobicy, jobs_freejobalert):
+        try:
+            rows = [j for j in fn() if j][:120]
+            print(f"jobs {fn.__name__}: {len(rows)}")
+            out += [j for j in rows if not (j["l"] in seen or seen.add(j["l"]))]
+        except Exception as ex:
+            print(f"skip {fn.__name__}: {ex}")
+    out.sort(key=lambda j: j["d"], reverse=True)
+    return out[:400]
+
 def main():
     with ThreadPoolExecutor(12) as ex:
         items = [i for r in ex.map(fetch, FEEDS) for i in r]
     now = datetime.now(timezone.utc)
     data = {"domains": DOMAINS, "items": items, "built": int(now.timestamp()),
-            "sources": len({i["s"] for i in items}), "every": 10}
+            "sources": len({i["s"] for i in items}), "every": 10, "jobs": collect_jobs()}
     blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     page = PAGE.replace("{{DATA}}", blob)
     os.makedirs("docs", exist_ok=True)
@@ -272,6 +343,13 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding:26px 0 40px}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:flex-start}
 footer b{font:600 17px 'Red Hat Display',sans-serif}footer p{margin:4px 0 0;color:var(--mute);font-size:13px}
 footer nav a{font-size:13px}
+[hidden]{display:none!important}
+.jc{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.sel{height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:var(--ink);font:inherit;font-size:14px;padding:0 10px;max-width:100%}
+.sel option{background:#191c21;color:#e1e2e9}
+.lk{font-size:13px;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:5px 14px;background:rgba(255,255,255,.07)}.lk:hover{border-color:var(--acc);color:var(--acc)}
+.jb{display:flex;gap:6px;flex-wrap:wrap}.job h3{font-size:17px}.job .co{color:var(--mute);font-size:14px;margin:0}
+footer .jn{width:100%;margin:10px 0 0;color:var(--mute);font-size:12px}
 /* liquid glass */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(38% 34% at 12% 8%,rgba(0,153,230,.38),transparent 70%),radial-gradient(34% 30% at 88% 22%,rgba(140,90,255,.30),transparent 70%),radial-gradient(40% 34% at 55% 62%,rgba(0,200,170,.16),transparent 70%),radial-gradient(40% 34% at 15% 92%,rgba(255,120,160,.16),transparent 70%)}
 .card,.disp,.trend,.pn,.rc,.tcard{background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.03) 45%,rgba(255,255,255,.07));-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.04),0 8px 28px rgba(0,0,0,.28)}
@@ -296,7 +374,7 @@ nav{width:100%}.r{width:100%}.sb{flex:1;width:auto}.grid,.two{grid-template-colu
 </style></head><body id="top">
 <header class="hd"><div class="wrap">
  <div class="l"><a class="brand" href="#top"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" stroke="#93ccff" stroke-width="2"/><path d="M8 19V7h6a3.5 3.5 0 0 1 0 7H8m6 0 4 5" stroke="#93ccff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>RealTechster</a>
- <nav id="nav"><a href="#top" aria-current="true">Home</a><a href="#latest">Latest</a><a href="#regions">Regions</a><a href="#domains">Engineering</a><a href="#industry">Industries</a><a href="#research">Research</a></nav></div>
+ <nav id="nav"><a href="#top" aria-current="true">Home</a><a href="#latest">Latest</a><a href="#regions">Regions</a><a href="#domains">Engineering</a><a href="#jobs">Jobs</a><a href="#industry">Industries</a><a href="#research">Research</a></nav></div>
  <div class="r"><label class="sb"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5" stroke="#bec7d3" stroke-width="1.5"/><path d="m11 11 3.5 3.5" stroke="#bec7d3" stroke-width="1.5" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="Search Taiwan chips, Boston AI..." aria-label="Search headlines"></label>
  <button class="btn" id="savedBtn" aria-pressed="false">Saved <span class="badge" id="savedN">0</span></button></div>
 </div></header>
@@ -313,11 +391,14 @@ nav{width:100%}.r{width:100%}.sb{flex:1;width:auto}.grid,.two{grid-template-colu
  <section class="blk"><div class="trend"><div class="th"><span>Trending Now</span><span class="mono mute">Highest cross-publisher velocity</span></div><div class="tg4" id="trend"></div></div></section>
  <section class="blk" id="regions"><h2 class="sec">Global Technology Regions</h2><p class="sub">Track engineering hubs, research institutions, and industrial ecosystems worldwide.</p><div class="rg" id="rg"></div></section>
  <section class="blk" id="domains"><h2 class="sec">Engineering Domains</h2><p class="sub">All 30 GATE 2027 test papers: pick a discipline to see its latest news.</p><div class="dm" id="dm"></div></section>
+ <section class="blk" id="jobs"><h2 class="sec">Jobs by Engineering Domain</h2><p class="sub">Live openings sorted into the same 30 domains, plus one-tap searches on the big job sites.</p>
+  <div class="jc"><select class="sel" id="jdom" aria-label="Domain"></select><div class="rng" id="jtype"></div></div>
+  <div class="fl" id="jsearch"></div><div class="grid" id="jgrid"></div><button class="btn" id="jmore" hidden>Show more jobs</button></section>
  <section class="blk two"><div class="pn" id="research"><div class="ph"><span>Research &amp; Scientific Discoveries</span></div><div id="resL"></div></div>
  <div class="pn" id="industry"><div class="ph"><span>Industry &amp; Startup News</span></div><div id="indL"></div></div></section>
 </main>
 <footer><div class="wrap"><div><b>RealTechster</b><p>Understand the Technology Shaping Tomorrow. · Global Regions × Engineering Domains × Industries</p></div>
-<nav><a href="#top">Back to top</a><a href="#latest">Latest</a><a href="#regions">Regions</a><a href="#domains">Domains</a></nav></div></footer>
+<nav><a href="#top">Back to top</a><a href="#latest">Latest</a><a href="#regions">Regions</a><a href="#domains">Domains</a><a href="#jobs">Jobs</a></nav></div><p class="jn">Live job listings via Remotive, RemoteOK, Arbeitnow, Jobicy and FreeJobAlert. Always check the employer’s own page before applying.</p></footer>
 <script id="d" type="application/json">{{DATA}}</script>
 <script>
 var D=JSON.parse(document.getElementById("d").textContent),NOW=Date.now()/1000;
@@ -388,6 +469,23 @@ function renderTrend(){var t=$("trend"),tr=trending();tr.forEach(function(x){var
  if(!tr.length)t.appendChild(h("p","sub","Trends appear once several publishers cover the same topic."))}
 function renderAll(){renderFeed();renderRegions();renderDomains()}
 renderTop();renderRange();renderAll();renderTrend();persist();
+var JQ={AE:"aerospace engineer",AG:"agricultural engineer",AR:"architect",BM:"biomedical engineer",BT:"biotechnology",CE:"civil engineer",CH:"chemical engineer",CS:"software engineer",CY:"chemist",DA:"data scientist",EC:"electronics engineer",EE:"electrical engineer",ES:"environmental engineer",EY:"ecologist",GE:"GIS engineer",GG:"geologist",IN:"instrumentation engineer",MA:"mathematician",ME:"mechanical engineer",MN:"mining engineer",MT:"metallurgical engineer",NM:"marine engineer",PE:"petroleum engineer",PH:"physicist",PI:"industrial engineer",RA:"robotics engineer",ST:"statistician",XE:"engineer",XH:"research analyst",XL:"life sciences"};
+var J={domain:"",type:"All",shown:12},JT=["All","Remote","Internship","Part-time","Contract","Full-time","Government"],JOBS=D.jobs||[];
+function jobsFiltered(){return JOBS.filter(function(j){if(J.domain&&j.c!=J.domain)return false;if(J.type=="Remote")return j.rem;if(J.type!="All")return j.ty==J.type;return true})}
+function renderJobs(){
+ var sel=$("jdom");if(!sel.options.length){var o=h("option","","All domains");o.value="";sel.appendChild(o);D.domains.forEach(function(d){var n=JOBS.filter(function(j){return j.c==d[0]}).length,p=h("option","",d[1]+" ("+n+")");p.value=d[0];sel.appendChild(p)});sel.onchange=function(){J.domain=sel.value;J.shown=12;renderJobs()}}
+ var t=$("jtype");t.textContent="";JT.forEach(function(n){var b=h("button","ch",n);b.type="button";b.setAttribute("aria-pressed",J.type==n);b.onclick=function(){J.type=n;J.shown=12;renderJobs()};t.appendChild(b)});
+ var q=JQ[J.domain]||"engineer",sl=q.replace(/[^a-z0-9]+/gi,"-").toLowerCase(),e=encodeURIComponent(q),s=$("jsearch");s.textContent="";s.appendChild(h("span","","Search “"+q+"” on:"));
+ [["LinkedIn","https://www.linkedin.com/jobs/search/?keywords="+e],["Naukri","https://www.naukri.com/"+sl+"-jobs"],["Indeed India","https://in.indeed.com/jobs?q="+e],["Internshala","https://internshala.com/internships/keywords-"+sl+"/"],["Google Jobs","https://www.google.com/search?q="+encodeURIComponent(q+" jobs")+"&ibp=htl;jobs"]].forEach(function(x){var a=h("a","lk",x[0]);a.href=x[1];a.target="_blank";a.rel="noopener";s.appendChild(a)});
+ var rows=jobsFiltered(),g=$("jgrid");g.textContent="";
+ rows.slice(0,J.shown).forEach(function(j){var c=h("article","card job"),b=h("div","cb"),r=h("div","row mono");r.appendChild(h("span","tg",DN[j.c]));r.appendChild(h("span","mute",ago(j.d)));b.appendChild(r);
+  var t2=h("h3");var a=h("a","",j.t);a.href=j.l;a.target="_blank";a.rel="noopener";t2.appendChild(a);b.appendChild(t2);
+  b.appendChild(h("p","co",[j.co,j.loc].filter(Boolean).join(" · ")));var pl=h("div","jb");pl.appendChild(h("span","pill",j.ty));if(j.rem)pl.appendChild(h("span","pill t","Remote"));b.appendChild(pl);c.appendChild(b);
+  var f=h("div","cf");f.appendChild(h("span","",j.s));var ap=h("a","acc","Apply →");ap.href=j.l;ap.target="_blank";ap.rel="noopener";f.appendChild(ap);c.appendChild(f);g.appendChild(c)});
+ if(!rows.length)g.appendChild(h("div","empty","No live listings for this filter right now. Use the search buttons above to look on the big job sites."));
+ $("jmore").hidden=rows.length<=J.shown}
+$("jmore").onclick=function(){J.shown+=12;renderJobs()};
+renderJobs();
 var RES=["PH","CY","MA","XE","XL","BT","BM","GG","EY","ST"];
 list("resL",all.filter(function(i){return RES.indexOf(i.c)>=0}).slice(0,3));
 list("indL",all.filter(function(i){return i.n}).slice(0,3));
