@@ -87,19 +87,19 @@ FEEDS = [
 # Keyword -> domain, checked in this order (first match wins) for feeds marked with *.
 DOMAIN_WORDS = [
  ("RA",r"robot|humanoid|cobot|exoskeleton|autonomous"),("GE",r"geospatial|lidar|remote sensing|surveying|gnss|geomatic"),
- ("NM",r"shipbuilding|submarine|naval|maritime|offshore|vessel"),("MN",r"mining|miner\b|quarry"),
+ ("NM",r"marine|shipbuilding|submarine|naval|maritime|offshore|vessel"),("MN",r"mining|miner\b|quarry"),
  ("MT",r"metallurg|steel|alloy|aluminium|aluminum|titanium|smelt"),("PE",r"petroleum|crude|drilling|lng\b|opec|shale"),
- ("AE",r"aerospace|aircraft|aviation|rocket|satellite|spacecraft|spacex|hypersonic|jet engine"),
+ ("AE",r"aerospace|aeronautical|avionics|aircraft|aviation|rocket|satellite|spacecraft|spacex|hypersonic|jet engine"),
  ("AG",r"agricultur|farming|crop|irrigation|agritech"),("AR",r"architect|urban planning|skyscraper"),
  ("BM",r"biomedical|medical device|implant|prosthe|surgical|brain-computer"),("BT",r"biotech|genomic|crispr|gene editing|vaccine|mrna"),
- ("GG",r"geolog|seismic|earthquake|volcan|tectonic"),("CE",r"bridge|tunnel|highway|infrastructure|construction|concrete|railway"),
+ ("GG",r"geologist|geolog|seismic|earthquake|volcan|tectonic"),("CE",r"civil|structural|geotechnical|bridge|tunnel|highway|infrastructure|construction|concrete|railway"),
  ("DA",r"artificial intelligence|ai\b|machine learning|llm|neural network|deep learning|chatgpt|openai|generative"),
- ("EC",r"semiconductor|chip|transistor|wafer|lithography|5g|6g|wireless|antenna|fpga|microcontroller|vlsi|tsmc|photonic"),
- ("EE",r"power grid|grid|transformer|substation|battery|solar|wind turbine|energy storage|inverter|nuclear|electricity"),
- ("CH",r"chemical engineering|refinery|catalyst|polymer|petrochemical|electrolyzer|hydrogen"),("CY",r"chemistry|molecule|chemist"),
+ ("EC",r"electronics?|embedded|firmware|pcb|analog|rf engineer|semiconductor|chip|transistor|wafer|lithography|5g|6g|wireless|antenna|fpga|microcontroller|vlsi|tsmc|photonic"),
+ ("EE",r"electrical|power plant|power systems?|power grid|grid|transformer|substation|battery|solar|wind turbine|energy storage|inverter|nuclear|electricity"),
+ ("CH",r"chemical|process engineer|chemical engineering|refinery|catalyst|polymer|petrochemical|electrolyzer|hydrogen"),("CY",r"chemistry|molecule|chemist"),
  ("PH",r"physics|quantum|particle|photon|laser|superconduct|fusion|plasma"),("MA",r"mathematic|theorem|algebra|conjecture"),
- ("ME",r"mechanical|turbine|manufactur|3d print|additive|hydraulic|machining|electric vehicle|ev\b"),
- ("PI",r"supply chain|factory|industrial|production line|logistics"),("IN",r"instrumentation|metrology|scada|calibration"),
+ ("ME",r"mechanical|hvac|automotive|design engineer|turbine|manufactur|3d print|additive|hydraulic|machining|electric vehicle|ev\b"),
+ ("PI",r"supply chain|factory|industrial|production line|logistics"),("IN",r"instrumentation|control engineer|plc\b|metrology|scada|calibration"),
  ("ES",r"climate|emission|pollution|carbon|environmental|wildfire|recycl|biodiversity"),("EY",r"ecology|ecosystem|species|wildlife|conservation"),
  ("ST",r"statistic|probability|bayesian"),("XL",r"biology|protein|genetic|neuroscience|microbio"),
  ("CS",r"software|programming|open source|developer|cloud|database|compiler|linux|app\b|startup"),
@@ -173,14 +173,23 @@ def jget(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 personal-news-reader", "Accept": "application/json"})
     return json.loads(urllib.request.urlopen(req, timeout=25).read())
 
-def job_domain(title, extra=""):
-    c = domain_of(title + " " + extra, None)
+SOFT = re.compile(r"software|developer|programmer|devops|front-?end|back-?end|full.?stack|cloud|platform|\bsre\b|site reliability|solutions? architect|security engineer|\bqa\b|\bweb\b|mobile|\bios\b|android|java\b|python|\.net|react|node\.?js|data engineer|data scientist|machine learning|\bml\b|\bai\b|llm|analytics|database|sysadmin|it support")
+
+def job_domain(title, extra="", loose=False):
+    low = title.lower()
+    if SOFT.search(low):
+        return "DA" if re.search(r"data|machine learning|\bml\b|\bai\b|llm|analytics", low) else "CS"
+    c = domain_of(title, None)
     if c:
         return c
-    low = title.lower()
-    if re.search(r"data|analyst|scientist", low): return "DA"
-    if re.search(r"developer|programmer|devops|software|frontend|backend|full.?stack", low): return "CS"
-    if re.search(r"engineer|technician|researcher|architect", low): return "XE"
+    if re.search(r"engineer|technician|researcher|scientist|trainee|apprentice", low):
+        return "XE"
+    if loose:
+        c = domain_of(title + " " + extra, None)
+        if c:
+            return c
+        if re.search(r"engineer|b\.?e\b|b\.?tech|diploma|\bgate\b", (title + " " + extra).lower()):
+            return "XE"
     return None
 
 def job_type(title):
@@ -190,9 +199,9 @@ def job_type(title):
     if re.search(r"contract|freelance", low): return "Contract"
     return "Full-time"
 
-def mk(title, co, loc, url, ts, rem, extra, src, ty=None):
+def mk(title, co, loc, url, ts, rem, extra, src, ty=None, loose=False):
     title = html.unescape(title or "").strip()
-    code = job_domain(title, extra)
+    code = job_domain(title, extra, loose)
     if not (title and code and (url or "").startswith("http")):
         return None
     return {"t": title, "co": html.unescape(co or "").strip(), "loc": loc or "", "l": url, "d": ts,
@@ -225,14 +234,34 @@ def jobs_jobicy():
 def jobs_freejobalert():
     req = urllib.request.Request("https://www.freejobalert.com/feed/", headers={"User-Agent": "Mozilla/5.0 personal-news-reader"})
     root = ET.fromstring(urllib.request.urlopen(req, timeout=25).read())
-    return [mk(e.findtext("title") or "", "", "India", (e.findtext("link") or "").strip(), parse_date(e.findtext("pubDate") or ""),
-               False, "", "FreeJobAlert", "Government") for e in root.iter("item")]
+    out = []
+    for e in root.iter("item"):
+        extra = clean(e.findtext("description") or "", 600) + " " + " ".join((c.text or "") for c in e.findall("category"))
+        out.append(mk(e.findtext("title") or "", "", "India", (e.findtext("link") or "").strip(), parse_date(e.findtext("pubDate") or ""),
+                      False, extra, "FreeJobAlert", "Government", True))
+    return out
+
+def jobs_muse():
+    out = []
+    for cat in ("Engineering", "Science+and+Engineering"):
+        for pg in range(3):
+            try:
+                data = jget(f"https://www.themuse.com/api/public/jobs?category={cat}&page={pg}&descending=true")
+            except Exception:
+                break
+            for j in data.get("results", []):
+                locs = [l.get("name", "") for l in j.get("locations", [])]
+                lv = [(l.get("short_name") or l.get("name") or "").lower() for l in j.get("levels", [])]
+                out.append(mk(j["name"], (j.get("company") or {}).get("name"), ", ".join(locs[:2]), (j.get("refs") or {}).get("landing_page", ""),
+                              parse_date(j.get("publication_date", "")), any("emote" in l or "lexible" in l for l in locs), "", "The Muse",
+                              "Internship" if any("intern" in l for l in lv) else None))
+    return out
 
 def collect_jobs():
     out, seen = [], set()
-    for fn in (jobs_remotive, jobs_remoteok, jobs_arbeitnow, jobs_jobicy, jobs_freejobalert):
+    for fn in (jobs_muse, jobs_freejobalert, jobs_remotive, jobs_remoteok, jobs_arbeitnow, jobs_jobicy):
         try:
-            rows = [j for j in fn() if j][:120]
+            rows = [j for j in fn() if j][:150]
             print(f"jobs {fn.__name__}: {len(rows)}")
             out += [j for j in rows if not (j["l"] in seen or seen.add(j["l"]))]
         except Exception as ex:
@@ -398,7 +427,7 @@ nav{width:100%}.r{width:100%}.sb{flex:1;width:auto}.grid,.two{grid-template-colu
  <div class="pn" id="industry"><div class="ph"><span>Industry &amp; Startup News</span></div><div id="indL"></div></div></section>
 </main>
 <footer><div class="wrap"><div><b>RealTechster</b><p>Understand the Technology Shaping Tomorrow. · Global Regions × Engineering Domains × Industries</p></div>
-<nav><a href="#top">Back to top</a><a href="#latest">Latest</a><a href="#regions">Regions</a><a href="#domains">Domains</a><a href="#jobs">Jobs</a></nav></div><p class="jn">Live job listings via Remotive, RemoteOK, Arbeitnow, Jobicy and FreeJobAlert. Always check the employer’s own page before applying.</p></footer>
+<nav><a href="#top">Back to top</a><a href="#latest">Latest</a><a href="#regions">Regions</a><a href="#domains">Domains</a><a href="#jobs">Jobs</a></nav></div><p class="jn">Live job listings via The Muse, FreeJobAlert, Remotive, RemoteOK, Arbeitnow and Jobicy. Always check the employer’s own page before applying.</p></footer>
 <script id="d" type="application/json">{{DATA}}</script>
 <script>
 var D=JSON.parse(document.getElementById("d").textContent),NOW=Date.now()/1000;
