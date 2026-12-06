@@ -322,7 +322,7 @@ main{padding:32px 0 8px}
 .dp h4{margin:6px 0 4px;font:600 15px/1.3 'Red Hat Display',sans-serif}
 .dp .row{display:flex;justify-content:space-between}
 .tg{text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
-.hero{margin-top:22px}
+.hero{margin-top:22px}.hero>*,.disp .dp{animation:fadein .6s ease both}@keyframes fadein{from{opacity:0;transform:translateY(8px)}}@media(prefers-reduced-motion:reduce){.hero>*,.disp .dp{animation:none}}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .pill{font:500 11px 'Source Code Pro',monospace;border:1px solid var(--line);border-radius:4px;padding:2px 8px;background:var(--s1)}
 .pill.t{background:var(--sel);border-color:var(--acc);color:var(--acc);text-transform:uppercase}
@@ -447,23 +447,27 @@ function tag(i){return i.r+" · "+DN[i.c]}
 function persist(){try{localStorage.setItem("rt_saved",JSON.stringify(Object.keys(saved).map(function(k){return saved[k]})))}catch(e){}$("savedN").textContent=Object.keys(saved).length}
 function saveBtn(i,label){var b=h("button","sv");b.type="button";var go=function(){var on=!!saved[i.l];b.setAttribute("aria-pressed",on);b.textContent=(on?"Saved":label||"Save")};
  b.onclick=function(){if(saved[i.l])delete saved[i.l];else saved[i.l]=i;persist();go();if(S.saved)renderFeed()};go();return b}
-var hero=all.filter(function(i){return i.x&&i.x.length>60})[0]||all[0],disp=[],used={};
-if(hero){used[hero.l]=1;var ss={};ss[hero.s]=1;all.forEach(function(i){if(disp.length<3&&!ss[i.s]&&!used[i.l]){ss[i.s]=1;disp.push(i);used[i.l]=1}})}
-function renderTop(){
- $("last").textContent="Last synced: "+dmy(D.built)+" · "+hm(D.built)+" UTC";
- $("next").textContent="Next sync: "+hm(D.built+D.every*60)+" UTC ("+D.every+"m) · "+D.sources+" verified sources";
- if(!hero){$("hero").appendChild(h("p","sub","No headlines were fetched yet. Run the update workflow again."));return}
- 
- var d=$("disp");disp.forEach(function(i){var a=h("a","dp");a.href=i.l;a.target="_blank";a.rel="noopener";
+var hero=null,disp=[],used={},pool=[],bySrc={};
+all.forEach(function(i){if(i.x&&i.x.length>60&&pool.length<12&&(bySrc[i.s]=(bySrc[i.s]||0)+1)<=2)pool.push(i)});
+var ROT=300000,slot=Math.floor(Date.now()/ROT);
+function pick(){hero=pool.length?pool[slot%pool.length]:(all[0]||null);used={};disp=[];
+ if(hero){used[hero.l]=1;var ss={};ss[hero.s]=1;all.forEach(function(i){if(disp.length<3&&!ss[i.s]&&!used[i.l]){ss[i.s]=1;disp.push(i);used[i.l]=1}})}}
+pick();
+function rotLabel(){var r=$("rot");if(r){var m=Math.ceil((ROT-(Date.now()%ROT))/60000);r.textContent="Next top story in "+m+" min"}}
+function renderHero(){var H=$("hero"),d=$("disp");H.textContent="";d.textContent="";
+ if(!hero){H.appendChild(h("p","sub","No headlines were fetched yet. Run the update workflow again."));return}
+ disp.forEach(function(i){var a=h("a","dp");a.href=i.l;a.target="_blank";a.rel="noopener";
   var r=h("div","row mono");r.appendChild(h("span","tg",tag(i)));r.appendChild(h("span","mute",ago(i.d)));a.appendChild(r);
   a.appendChild(h("h4","",i.t));a.appendChild(h("div","mono mute",i.s));d.appendChild(a)});
  var p=h("div","pills");p.appendChild(h("span","pill t","Top story"));p.appendChild(h("span","pill",hero.r));p.appendChild(h("span","pill",DN[hero.c]));
- var H=$("hero");H.appendChild(p);H.appendChild(h("h1","hl",hero.t));
+ var rot=h("span","mono mute");rot.id="rot";p.appendChild(rot);H.appendChild(p);H.appendChild(h("h1","hl",hero.t));
  if(hero.x)H.appendChild(h("p","sum",hero.x));
  var m=h("div","meta");m.appendChild(h("span","mono",hero.s));m.appendChild(h("span","mono mute","Published "+dmy(hero.d)+", "+hm(hero.d)+" UTC"));
  m.appendChild(h("span","mono acc","Collected "+ago(D.built)));m.appendChild(h("span","grow"));
  var sb=saveBtn(hero,"Save article");sb.className="btn";m.appendChild(sb);
- var rb=h("a","btn p","Read brief");rb.href=hero.l;rb.target="_blank";rb.rel="noopener";m.appendChild(rb);H.appendChild(m)}
+ var rb=h("a","btn p","Read brief");rb.href=hero.l;rb.target="_blank";rb.rel="noopener";m.appendChild(rb);H.appendChild(m);rotLabel()}
+function renderTop(){$("last").textContent="Last synced: "+dmy(D.built)+" · "+hm(D.built)+" UTC";renderHero()}
+setInterval(function(){var n=Math.floor(Date.now()/ROT);if(n!=slot){slot=n;pick();renderHero();renderFeed()}rotLabel()},10000);
 function filtered(){var q=S.q.toLowerCase(),rg=RANGES.filter(function(r){return r[0]==S.range})[0][2],noF=!S.q&&!S.region&&!S.domain&&!S.saved;
  var pool=S.saved?Object.keys(saved).map(function(k){return saved[k]}).sort(function(a,b){return b.d-a.d}):all;
  return pool.filter(function(i){if(noF&&used[i.l])return false;if(S.region&&i.r!=S.region)return false;if(S.domain&&i.c!=S.domain)return false;
